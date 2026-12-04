@@ -38,8 +38,9 @@ function trackPosEvent(type, payload) {
    二、基本工具
    ========================================================= */
 const KEY = 'yzsu_pos_trial_v1';
-const DAY = 86400000, TRIAL_DAYS = 37;
+const DAY = 86400000, TRIAL_DAYS = 37, REMIND_DAYS = 7;
 const SITE_URL = 'https://yzsueuudpwos-lab.github.io/yzsu/';
+const LINE_CS_URL = 'https://line.me/R/ti/p/@551nbgfj';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -294,9 +295,18 @@ function confirmBox(msg, okText, origin, danger) {
    ========================================================= */
 function daysLeft() { return Math.max(0, Math.ceil((S.shop.endAt - Date.now()) / DAY)); }
 function isExpired() { return S.shop && S.shop.endAt <= Date.now(); }
+function inRemindWindow() {
+  return !!(S.shop && S.shop.plan !== 'monthly' && !isExpired() && daysLeft() <= REMIND_DAYS);
+}
+function shouldShowPill() {
+  if (!S.shop) return false;
+  if (S.shop.plan === 'monthly') return true;
+  return inRemindWindow();
+}
 function pillText() {
   const d = daysLeft();
-  return S.shop.plan === 'monthly' ? ['月訂版・剩餘 ' + d + ' 天', '月訂 ' + d + ' 天'] : ['免費試用剩餘 ' + d + ' 天', '剩 ' + d + ' 天'];
+  if (S.shop.plan === 'monthly') return ['月訂版・剩餘 ' + d + ' 天', '月訂 ' + d + ' 天'];
+  return ['用得順手嗎？試用剩 ' + d + ' 天', '試用剩 ' + d + ' 天'];
 }
 
 /* 開通碼：向宇智速後台驗證（每組碼 +30 天、只能用一次）。
@@ -399,7 +409,7 @@ function wz1Html() {
     <label class="field"><span>聯絡手機或 LINE ID <small>選填，之後續約開通比較方便</small></span><input class="input" id="wContact" maxlength="40" autocomplete="off" placeholder="0912-345-678 或 LINE ID" value="${esc(wz.contact)}"></label>
     <div class="errtxt" id="wErr"></div>
     <button class="btn primary big" id="wNext1" style="min-height:58px;font-size:19px">下一步：選菜單</button>
-    <p class="w-foot">建好的瞬間就開始 37 天（1 個月又 1 週）免費試用</p>`;
+    <p class="w-foot">不用刷卡，建好就能立刻開始收銀</p>`;
 }
 function wz1Bind(p) {
   const name = $('#wName', p), contact = $('#wContact', p);
@@ -496,9 +506,8 @@ function wz4Html() {
 function wz4Bind(p) {
   const items = wz.items.slice();
   createShop(wz.name, wz.contact, items, wz.sample);
-  const end = new Date(S.shop.endAt);
   $('#doneH', p).textContent = '「' + S.shop.name + '」的 POS 好了！';
-  $('#doneP', p).textContent = items.length + ' 個商品・今天起免費試用 37 天，到 ' + end.getFullYear() + '/' + pad(end.getMonth() + 1) + '/' + pad(end.getDate()) + ' 為止。';
+  $('#doneP', p).textContent = items.length + ' 個商品已就緒，可以開始收銀了';
   const st = $('#stage4', p), lis = $$('.gen-list li', p);
   const finish = () => { st.classList.add('ready'); updateInd(true); const b = $('#wzStart', p); if (b) b.focus({ preventScroll: true }); };
   if (reduced()) { lis.forEach(l => l.classList.add('ok')); finish(); }
@@ -507,7 +516,7 @@ function wz4Bind(p) {
     lis.forEach((l, i) => setTimeout(() => { l.classList.remove('run'); l.classList.add('ok'); if (lis[i + 1]) lis[i + 1].classList.add('run'); }, 450 * (i + 1)));
     setTimeout(finish, 450 * lis.length + 250);
   }
-  $('#wzStart', p).addEventListener('click', () => { wz = null; ui.tab = 'pos'; renderMain(); toast('建好了！已開始 37 天免費試用'); if (window.YZSU_a2hs) setTimeout(function () { YZSU_a2hs.maybeShow('onboard'); }, 1600); });
+  $('#wzStart', p).addEventListener('click', () => { wz = null; ui.tab = 'pos'; renderMain(); toast('建好了！可以開始收銀了'); if (window.YZSU_a2hs) setTimeout(function () { YZSU_a2hs.maybeShow('onboard'); }, 1600); });
 }
 
 /* 左側即時預覽：邊填邊長出收銀畫面（骨架佔位等高，不跳動） */
@@ -550,7 +559,7 @@ function renderMain() {
     <header class="topbar">
       <div class="brand"><img src="icon.svg" width="40" height="40" alt="" style="border-radius:12px"><div class="bn"><b id="shopName"></b><small>宇智速 POS 試用版</small></div></div>
       <nav class="tabs" aria-label="主要功能" style="--n:${TABS.length}">${tabBtns()}</nav>
-      <div class="toprt"><button class="wishbtn rip" id="wishBtn" aria-label="許願：想要的功能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.6 6 .6-4.5 4 1.4 6-5.3-3.2L6.7 19l1.4-6-4.5-4 6-.6z"/></svg><span>許願</span></button><button class="pill rip" id="trialPill"><span class="dot"></span><span class="long"></span><span class="short"></span></button></div>
+      <div class="toprt"><a class="wishbtn linecs rip" id="lineCsBtn" href="${LINE_CS_URL}" target="_blank" rel="noopener" aria-label="LINE 客服：宇智速AI工作室"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 5.2h14.4A2.2 2.2 0 0 1 21.4 7.4v8a2.2 2.2 0 0 1-2.2 2.2h-5.1L8.8 21.2v-3.6H4.8A2.2 2.2 0 0 1 2.6 15.4v-8A2.2 2.2 0 0 1 4.8 5.2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg><span class="long">LINE 客服</span><span class="short">客服</span></a><button class="wishbtn rip" id="wishBtn" aria-label="許願：想要的功能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.6 6 .6-4.5 4 1.4 6-5.3-3.2L6.7 19l1.4-6-4.5-4 6-.6z"/></svg><span>許願</span></button><button class="pill rip" id="trialPill" hidden><span class="dot"></span><span class="long"></span><span class="short"></span></button></div>
     </header>
     <div class="views">
       <section class="view pos" id="v-pos">
@@ -582,13 +591,34 @@ function renderMain() {
   $('#wishBtn').addEventListener('click', e => openWish(e.currentTarget));
   bindPos();
   renderPill();
+  maybeRemindTrial();
   setTab(ui.tab, true);
 }
 function renderPill() {
-  const p = pillText(), el = $('#trialPill');
+  const el = $('#trialPill');
   if (!el) return;
+  const show = shouldShowPill();
+  el.hidden = !show;
+  document.body.classList.toggle('has-trial-pill', !!(show && S.shop && S.shop.plan !== 'monthly'));
+  if (!show) return;
+  const p = pillText();
   $('.long', el).textContent = p[0]; $('.short', el).textContent = p[1];
-  el.classList.toggle('warn', S.shop.plan !== 'monthly' && daysLeft() <= 7);
+  el.classList.remove('warn');
+  el.setAttribute('aria-label', p[0]);
+}
+function maybeRemindTrial() {
+  if (!S.shop || S.shop.plan === 'monthly' || isExpired() || !inRemindWindow() || S.shop.reminded7) return;
+  const d = daysLeft();
+  setTimeout(function () {
+    if (!S.shop || S.shop.reminded7 || isExpired() || !inRemindWindow()) return;
+    if ($('#lockLayer') || document.querySelector('.pwa-ov.open, .pwa-bar.open')) return;
+    S.shop.reminded7 = true; save();
+    toast('用得順手嗎？試用剩 ' + d + ' 天', {
+      action: '看看方案',
+      ms: 5000,
+      onAction: function () { openPlanModal($('#trialPill') || $('#wishBtn')); }
+    });
+  }, 700);
 }
 function setTab(t, first) {
   const prev = TABS.findIndex(x => x[0] === ui.tab), idx = TABS.findIndex(x => x[0] === t);
@@ -972,9 +1002,14 @@ function planCards(mode) {
       <a class="btn orange" href="${SITE_URL}" target="_blank" rel="noopener">了解專屬方案</a></div></div>`;
 }
 function openPlanModal(origin) {
-  const s = S.shop, used = Math.min(TRIAL_DAYS, Math.floor((Date.now() - s.startAt) / DAY)), end = new Date(s.endAt);
-  const m = openModal(`<div class="mpad"><h2 class="mt">${s.plan === 'monthly' ? '月訂版使用中' : '免費試用中'}</h2>
-    <p class="msub">${s.plan === 'monthly' ? '' : '已使用 ' + used + ' 天，'}剩餘 <b class="num">${daysLeft()}</b> 天，到期日 ${end.getFullYear()}/${pad(end.getMonth() + 1)}/${pad(end.getDate())}。到期後菜單與營業紀錄都會保留。</p>
+  const s = S.shop, d = daysLeft(), end = new Date(s.endAt);
+  const endStr = end.getFullYear() + '/' + pad(end.getMonth() + 1) + '/' + pad(end.getDate());
+  const title = s.plan === 'monthly' ? '月訂版使用中' : '用得順手嗎？';
+  const sub = s.plan === 'monthly'
+    ? '剩餘 <b class="num">' + d + '</b> 天，到期日 ' + endStr + '。到期後菜單與營業紀錄都會保留。'
+    : '試用還有 <b class="num">' + d + '</b> 天。菜單與營業紀錄都會保留，想繼續用可以看看方案。';
+  const m = openModal(`<div class="mpad"><h2 class="mt">${title}</h2>
+    <p class="msub">${sub}</p>
     ${oldBanner(true)}<div style="height:22px"></div>${planCards('modal')}
     <button type="button" class="btn ghost" id="a2hsTeach" style="width:100%;margin-top:18px;min-height:52px">加到主畫面教學</button>
     <p class="msub" style="text-align:center;margin:8px 0 0">加了以後，下次直接點桌面圖示就能收銀，不用再找網址。</p></div>`, origin, 'wide');
@@ -1151,6 +1186,12 @@ function cardsHtml(n) {
   return h;
 }
 
+function bindA2hsTeach(root) {
+  const b = $('#a2hsTeach', root || document);
+  if (b && window.YZSU_a2hs) b.addEventListener('click', e => YZSU_a2hs.open(e.currentTarget));
+}
+const A2HS_TEACH_BTN = '<button type="button" class="btn ghost" id="a2hsTeach" style="width:100%;margin-top:14px;min-height:52px">加到主畫面教學</button>';
+
 /* ---------- 列印分頁（QR 桌卡 / 菜單紙） ---------- */
 function renderPrint() {
   const v = $('#v-print'); if (!v) return;
@@ -1184,7 +1225,7 @@ function renderQrCards(box) {
       <button class="btn primary big" id="qrPrint" ${st.ok ? '' : 'disabled'}>列印桌卡</button>
       <a class="link" id="qrPreviewLink" href="${st.ok ? esc(menuUrl(0)) : '#'}" target="_blank" rel="noopener">先看看客人掃到的菜單頁</a>
       <div class="hint upsell"><b>想要客人掃碼直接下單？</b>升級專屬方案：客人掃碼直接下單，單子自動跳到平板，不用再人工輸入。 <a href="${SITE_URL}" target="_blank" rel="noopener">了解專屬方案</a></div>
-      <small class="qr-note">A4 每頁 6 張，印完沿虛線裁開就能放桌上。試用版的 QR 只會顯示菜單（品名與價格，不含照片）；菜單改了價格或商品，記得重新列印桌卡。</small>
+      <small class="qr-note">A4 每頁 6 張，印完沿虛線裁開就能放桌上。試用版的 QR 只會顯示菜單（品名與價格，不含照片）；菜單改了價格或商品，記得重新列印桌卡。</small>${A2HS_TEACH_BTN}
     </div>
     <div class="qr-cards" id="qrCards">${st.ok ? cardsHtml(n) : '<div class="empty card"><b>' + (st.level === 'empty' ? '還沒有商品' : '商品太多了') + '</b>' + st.msg + '</div>'}</div></div>`;
   const setN = x => {
@@ -1198,6 +1239,7 @@ function renderQrCards(box) {
   $$('#tbPre .qn').forEach(q => q.addEventListener('click', () => setN(+q.dataset.n)));
   $('#qrPrint').addEventListener('click', () => printHtml('<div class="pc-sheet">' + cardsHtml(tablesN()) + '</div>', 'print-cards'));
   const lk = $('#qrPreviewLink'); if (!st.ok) lk.addEventListener('click', e => e.preventDefault());
+  bindA2hsTeach(box);
 }
 
 /* 把要印的內容放進列印區再呼叫瀏覽器列印（印完自動還原） */
@@ -1259,7 +1301,7 @@ function renderMenuPaper(box) {
       <div class="lay-list" id="layList">${PM_LAYOUTS.map(l => `<button class="lay ${l[0] === lay[0] ? 'on' : ''}" data-lay="${l[0]}" aria-pressed="${l[0] === lay[0]}"><span class="lay-ic ${l[0]}"><i></i><i></i><i></i><i></i></span><span class="lt2"><b>${l[1]}</b><small>${l[2]}</small></span><span class="lay-ck">${CHECK}</span></button>`).join('')}</div>
       <button class="sw-row" id="pmQrSw" aria-pressed="${!!S.pmQr}"><span class="switch ${S.pmQr ? 'on' : ''}" id="pmQrSwi"><i></i></span><span class="swt"><b>角落放「掃碼看菜單」QR</b><small>客人掃了可在手機看菜單（品名與價格）</small></span></button>
       <button class="btn primary big" id="pmPrint" ${n ? '' : 'disabled'}>列印／另存 PDF</button>
-      <small class="qr-note">在列印視窗的「目的地」選「另存為 PDF」就能存成檔案。商品多的話會自動分頁，不會把圖卡切一半。</small>
+      <small class="qr-note">在列印視窗的「目的地」選「另存為 PDF」就能存成檔案。商品多的話會自動分頁，不會把圖卡切一半。</small>${A2HS_TEACH_BTN}
     </div>
     <div class="pm-prev" id="pmPrev"><div class="pm-paperbox">${menuPaperHtml(lay[0], !!S.pmQr)}</div></div></div>`;
   $$('[data-lay]', box).forEach(b => b.addEventListener('click', () => {
@@ -1276,6 +1318,7 @@ function renderMenuPaper(box) {
     const l = pmLayout();
     printHtml(menuPaperHtml(l[0], !!S.pmQr), 'print-menu pm-' + l[3]);
   });
+  bindA2hsTeach(box);
   fitPaper();
 }
 function swapPaper() {
@@ -1319,7 +1362,7 @@ function boot() {
   else if (window.YZSU_a2hs) setTimeout(function () { YZSU_a2hs.maybeShow('visit'); }, 900);
 }
 if (!MENU_MODE) trackPosEvent('visit', { path: location.pathname, w: window.innerWidth, h: window.innerHeight, standalone: !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches), hasShop: !!S.shop, shop: S.shop ? S.shop.name : '', restarts: restartCount() });
-setInterval(() => { if (!MENU_MODE && S.shop && !ui.preview && !$('#lockLayer')) { renderPill(); if (isExpired()) showLock(false); } }, 60000);
+setInterval(() => { if (!MENU_MODE && S.shop && !ui.preview && !$('#lockLayer')) { renderPill(); maybeRemindTrial(); if (isExpired()) showLock(false); } }, 60000);
 window.addEventListener('hashchange', () => location.reload());
 boot();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
