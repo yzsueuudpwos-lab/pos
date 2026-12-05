@@ -341,16 +341,71 @@ function bumpRestart() { try { localStorage.setItem(RC_KEY, String(restartCount(
 function sampleItems(k) { return SAMPLES[k].items.map(i => ({ name: i[0], cat: i[1], price: i[2], img: 'svg:' + i[3], fromSample: true })); }
 const SAMPLE_MINI = k => SAMPLES[k].items.slice(0, 3).map(i => foodSvg(i[3])).join('');
 
+
+/* 8g 首頁動效：打字機、造訪人次數字滾動（不改功能邏輯） */
+function typewriter(el, opts) {
+  if (!el) return;
+  const html = el.getAttribute('data-tw') || el.innerHTML;
+  el.setAttribute('data-tw', html);
+  const plain = html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
+  el.setAttribute('aria-label', el.getAttribute('aria-label') || plain);
+  if (reduced()) { el.innerHTML = html; return; }
+  const tokens = []; html.replace(/<[^>]+>|[^<]/g, m => tokens.push(m));
+  const caret = document.createElement('span'); caret.className = 'tw-caret'; caret.setAttribute('aria-hidden', 'true');
+  let i = 0, buf = '', n = 0;
+  const delay = (opts && opts.delay) || (window.__FX_TW_DELAY||55);
+  const freezeAt = window.__FX_TW_FREEZE_AT;
+  (function tick() {
+    if (i >= tokens.length) { el.innerHTML = html; return; }
+    const tok = tokens[i++]; buf += tok;
+    if (tok.charAt(0) === '<') { tick(); return; }
+    n++;
+    el.innerHTML = buf; el.appendChild(caret);
+    if (freezeAt && n >= freezeAt) return;
+    setTimeout(tick, delay);
+  })();
+}
+function countToVisit(el, to, dur) {
+  if (!el) return;
+  const fmt = n => Math.round(n).toLocaleString('zh-TW');
+  const from = parseInt(String(el.textContent || '0').replace(/\D/g, ''), 10) || 0;
+  if (reduced() || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(); dur = dur || 300;
+  (function step(t) {
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(from + (to - from) * e);
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+function showPosVisits(d) {
+  if (!d || typeof d.total !== 'number' || d.total <= 0) return;
+  $$('[data-visit-wrap]').forEach(w => { w.hidden = false; w.classList.add('is-ready'); });
+  $$('[data-visit-total]').forEach(el => countToVisit(el, d.total, 300));
+}
+function loadPosVisits() {
+  const demo = window.__YZSU_POS_PREVIEW_VISITS__;
+  if (demo && typeof demo.total === 'number') { showPosVisits(demo); return; }
+  if (!TRACK_API_BASE) return;
+  fetch(TRACK_API_BASE.replace(/\/+$/, '') + '/visits')
+    .then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(showPosVisits)
+    .catch(function () {});
+}
+function enhanceWelcomeFx() {
+  typewriter($('#heroTitle'));
+  loadPosVisits();
+}
+
 function renderWelcome(opts) {
   opts = opts || {};
   document.body.classList.remove('sheet-open', 'sheet-full', 'print-cards', 'print-menu');
   wz = { step: 0, name: opts.name || '', contact: opts.contact || '', sample: null, items: [], restart: !!opts.restart, pvN: 0 };
   app.innerHTML = `<div class="welcome" id="welcome" data-step="1"><div class="w-wrap">
-    <div class="w-brand"><img src="icon.svg" width="38" height="38" alt="" style="border-radius:11px">宇智速 POS 試用版</div>
+    <div class="w-brand"><span class="w-brand-l" style="display:inline-flex;align-items:center;gap:10px"><img src="icon.svg" width="38" height="38" alt="" style="border-radius:11px">宇智速 POS 試用版</span><span class="visit-pill" data-visit-wrap hidden>👀 累積造訪 <b data-visit-total>0</b> 人次</span></div>
     <div class="w-left">
       <div class="w-hero pane on" id="paneHero">
         <span class="badge-lime">${CHECK.replace('chk-svg', 'chk-svg draw')} 免費試用 37 天・不用刷卡</span>
-        <h1>30 秒變出<br>你店裡的 <em>POS 收銀機</em></h1>
+        <h1 id="heroTitle" aria-label="30 秒變出你店裡的 POS 收銀機">30 秒變出<br>你店裡的 <em>POS 收銀機</em></h1>
         <p class="lead">輸入店名、挑範例或自己加商品，馬上能點餐、結帳、出紙單、看今日營收。</p>
         ${oldBanner(false)}
         <div class="steps"><div class="step"><i>1</i>填店名</div><div class="step"><i>2</i>選範例菜單</div><div class="step"><i>3</i>加商品與照片</div><div class="step"><i>4</i>開始收銀</div></div>
@@ -369,6 +424,7 @@ function renderWelcome(opts) {
       <div class="wz-stage" id="stage"></div>
     </div></div></div>`;
   showStep(1, true);
+  enhanceWelcomeFx();
 }
 
 function updateInd(ready) {
@@ -408,7 +464,7 @@ function wz1Html() {
     <label class="field"><span>店名 <small style="color:var(--orange)">必填</small></span><input class="input" id="wName" maxlength="20" autocomplete="off" placeholder="例如：小山拉麵" value="${esc(wz.name)}"></label>
     <label class="field"><span>聯絡手機或 LINE ID <small>選填，之後續約開通比較方便</small></span><input class="input" id="wContact" maxlength="40" autocomplete="off" placeholder="0912-345-678 或 LINE ID" value="${esc(wz.contact)}"></label>
     <div class="errtxt" id="wErr"></div>
-    <button class="btn primary big" id="wNext1" style="min-height:58px;font-size:19px">下一步：選菜單</button>
+    <button class="btn primary big sheen auto-sheen" id="wNext1" style="min-height:58px;font-size:19px">下一步：選菜單</button>
     <p class="w-foot">不用刷卡，建好就能立刻開始收銀</p>`;
 }
 function wz1Bind(p) {
