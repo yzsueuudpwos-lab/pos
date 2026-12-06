@@ -114,19 +114,19 @@
   }
 
   /* ---------- 圖解（SVG，一步一圖） ---------- */
-  var BLUE = '#0a84ff', ORANGE = '#FF6B2C', INK = '#141413';
+  var BLUE = '#0a84ff', ORANGE = '#E8763A', INK = '#F3EDE6';
   function shareIcon(x, y, c) { return '<g transform="translate(' + x + ',' + y + ')" fill="none" stroke="' + c + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 -2H-12V13H12V-2H8"/><path d="M0 9V-14M-6 -8L0 -14L6 -8"/></g>'; }
-  function ring(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="24" fill="rgba(255,107,44,.18)" stroke="' + ORANGE + '" stroke-width="4"/><circle class="pwa-ring" cx="' + x + '" cy="' + y + '" r="22" fill="none" stroke="' + ORANGE + '" stroke-width="3"/>'; }
+  function ring(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="24" fill="rgba(232,118,58,.22)" stroke="' + ORANGE + '" stroke-width="4"/><circle class="pwa-ring" cx="' + x + '" cy="' + y + '" r="22" fill="none" stroke="' + ORANGE + '" stroke-width="3"/>'; }
   var PIC1 = '<svg viewBox="0 0 300 196" role="img" aria-label="Safari 下方工具列，分享鍵用橘色圈起來">' +
     '<text x="150" y="22" text-anchor="middle" font-size="16" font-weight="800" fill="' + INK + '">看到這排？點「分享」</text>' +
     '<rect x="14" y="32" width="272" height="52" rx="14" fill="#e9eaee"/>' +
     '<g fill="none" stroke="' + BLUE + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M56 48L47 58L56 68"/><path d="M104 48L113 58L104 68"/>' +
     '<path d="M196 50h22a4 4 0 0 1 4 4v18h-30V54a4 4 0 0 1 4-4zM207 50v22" transform="translate(10,-2)"/><rect x="238" y="48" width="22" height="20" rx="4"/></g>' +
     ring(150, 58) + shareIcon(150, 58, BLUE) +
-    '<text x="150" y="112" text-anchor="middle" font-size="15" font-weight="700" fill="#6B6A63">只看到「⋯」或「≡」？先點它</text>' +
+    '<text x="150" y="112" text-anchor="middle" font-size="15" font-weight="700" fill="#A39A90">只看到「⋯」或「≡」？先點它</text>' +
     '<rect x="14" y="122" width="272" height="52" rx="26" fill="#e9eaee"/>' +
     '<text x="110" y="154" text-anchor="middle" font-size="16" font-weight="700" fill="#555">宇智速 POS</text>' +
-    '<circle cx="252" cy="148" r="24" fill="rgba(255,107,44,.18)" stroke="' + ORANGE + '" stroke-width="4"/>' +
+    '<circle cx="252" cy="148" r="24" fill="rgba(232,118,58,.22)" stroke="' + ORANGE + '" stroke-width="4"/>' +
     '<g fill="#333"><circle cx="241" cy="148" r="3.6"/><circle cx="252" cy="148" r="3.6"/><circle cx="263" cy="148" r="3.6"/></g>' +
     '<text x="150" y="190" text-anchor="middle" font-size="15" font-weight="800" fill="' + ORANGE + '">再點「分享」</text></svg>';
   var PIC2 = '<svg viewBox="0 0 300 190" role="img" aria-label="分享選單，加入主畫面一列用橘色框起來">' +
@@ -142,7 +142,7 @@
     '<rect x="14" y="8" width="272" height="178" rx="20" fill="#f2f2f7"/>' +
     '<text x="40" y="46" text-anchor="middle" font-size="17" font-weight="600" fill="' + BLUE + '">取消</text>' +
     '<text x="140" y="46" text-anchor="middle" font-size="17" font-weight="800" fill="#111">加入主畫面</text>' +
-    '<circle cx="250" cy="40" r="30" fill="rgba(255,107,44,.2)" stroke="' + ORANGE + '" stroke-width="4"/><circle class="pwa-ring" cx="250" cy="40" r="26" fill="none" stroke="' + ORANGE + '" stroke-width="3"/>' +
+    '<circle cx="250" cy="40" r="30" fill="rgba(196,69,33,.2)" stroke="' + ORANGE + '" stroke-width="4"/><circle class="pwa-ring" cx="250" cy="40" r="26" fill="none" stroke="' + ORANGE + '" stroke-width="3"/>' +
     '<text x="250" y="47" text-anchor="middle" font-size="20" font-weight="900" fill="' + BLUE + '">加入</text>' +
     '<rect x="26" y="74" width="248" height="76" rx="14" fill="#fff"/>' +
     '<image href="icon-192.png" x="40" y="86" width="52" height="52"/>' +
@@ -156,8 +156,8 @@
   var PIC_DESK = '<svg viewBox="0 0 300 120" role="img" aria-label="電腦瀏覽器網址列右邊的安裝圖示">' +
     '<rect x="8" y="20" width="284" height="76" rx="14" fill="#e9eaee" stroke="' + INK + '" stroke-width="3"/>' +
     '<rect x="20" y="36" width="200" height="44" rx="12" fill="#fff" stroke="#C9C5B6" stroke-width="2"/>' +
-    '<text x="34" y="64" font-size="14" font-weight="700" fill="#6B6A63">這個網站的網址</text>' +
-    '<circle cx="250" cy="58" r="28" fill="rgba(196,248,42,.35)" stroke="' + INK + '" stroke-width="3"/><circle class="pwa-ring" cx="250" cy="58" r="26" fill="none" stroke="' + ORANGE + '" stroke-width="3"/>' +
+    '<text x="34" y="64" font-size="14" font-weight="700" fill="#A39A90">這個網站的網址</text>' +
+    '<circle cx="250" cy="58" r="28" fill="rgba(196,69,33,.20)" stroke="' + INK + '" stroke-width="3"/><circle class="pwa-ring" cx="250" cy="58" r="26" fill="none" stroke="' + ORANGE + '" stroke-width="3"/>' +
     '<g fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
     '<rect x="236" y="46" width="28" height="22" rx="3"/><path d="M242 46v-4a8 8 0 0 1 16 0v4"/><path d="M250 54v8M246 58h8"/></g>' +
     '</svg>';
@@ -196,7 +196,7 @@
     var pic = '<svg viewBox="0 0 300 150" role="img" aria-label="LINE 畫面，右上角選單">' +
       '<rect x="14" y="8" width="272" height="134" rx="16" fill="#e9eaee"/><rect x="14" y="8" width="272" height="36" rx="16" fill="#06c755"/><rect x="14" y="30" width="272" height="14" fill="#06c755"/>' +
       '<text x="30" y="33" font-size="15" font-weight="800" fill="#fff">✕</text><text x="150" y="33" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">宇智速 POS</text>' +
-      '<circle cx="258" cy="26" r="20" fill="rgba(255,107,44,.28)" stroke="' + ORANGE + '" stroke-width="4"/><circle class="pwa-ring" cx="258" cy="26" r="18" fill="none" stroke="' + ORANGE + '" stroke-width="3"/>' +
+      '<circle cx="258" cy="26" r="20" fill="rgba(196,69,33,.28)" stroke="' + ORANGE + '" stroke-width="4"/><circle class="pwa-ring" cx="258" cy="26" r="18" fill="none" stroke="' + ORANGE + '" stroke-width="3"/>' +
       '<g fill="#fff"><circle cx="258" cy="17" r="3"/><circle cx="258" cy="26" r="3"/><circle cx="258" cy="35" r="3"/></g>' +
       '<text x="150" y="100" text-anchor="middle" font-size="20" font-weight="900" fill="#333">這裡不能加到主畫面</text>' +
       '<text x="150" y="126" text-anchor="middle" font-size="16" font-weight="700" fill="#666">要換成瀏覽器開</text></svg>';
@@ -215,7 +215,7 @@
     var host = location.host + location.pathname;
     var pic = '<svg viewBox="0 0 300 130" role="img" aria-label="右上角選單">' +
       '<rect x="14" y="8" width="272" height="114" rx="16" fill="#e9eaee"/><rect x="14" y="8" width="272" height="36" rx="16" fill="#ffffff"/><rect x="14" y="30" width="272" height="14" fill="#fff"/>' +
-      '<circle cx="258" cy="26" r="20" fill="rgba(255,107,44,.28)" stroke="' + ORANGE + '" stroke-width="4"/><circle class="pwa-ring" cx="258" cy="26" r="18" fill="none" stroke="' + ORANGE + '" stroke-width="3"/>' +
+      '<circle cx="258" cy="26" r="20" fill="rgba(196,69,33,.28)" stroke="' + ORANGE + '" stroke-width="4"/><circle class="pwa-ring" cx="258" cy="26" r="18" fill="none" stroke="' + ORANGE + '" stroke-width="3"/>' +
       '<g fill="#333"><circle cx="248" cy="26" r="3"/><circle cx="258" cy="26" r="3"/><circle cx="268" cy="26" r="3"/></g>' +
       '<text x="150" y="92" text-anchor="middle" font-size="19" font-weight="900" fill="#333">點右上角「⋯」</text>' +
       '<text x="150" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#666">選「在瀏覽器中開啟」</text></svg>';

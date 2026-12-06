@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#141413"/>
-  <rect x="96" y="120" width="320" height="272" rx="56" fill="#C4F82A"/>
-  <rect x="136" y="164" width="240" height="64" rx="20" fill="#141413"/>
-  <circle cx="176" cy="296" r="22" fill="#141413"/><circle cx="256" cy="296" r="22" fill="#141413"/><circle cx="336" cy="296" r="22" fill="#FF6B2C"/>
-  <circle cx="176" cy="352" r="12" fill="#141413" opacity=".35"/><circle cx="256" cy="352" r="12" fill="#141413" opacity=".35"/><circle cx="336" cy="352" r="12" fill="#141413" opacity=".35"/>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3935A"/><stop offset="1" stop-color="#E8663A"/></linearGradient></defs>
+  <rect width="512" height="512" fill="#141210"/>
+  <rect x="96" y="120" width="320" height="272" rx="64" fill="#2E2925"/>
+  <rect x="136" y="164" width="240" height="64" rx="24" fill="url(#g)"/>
+  <circle cx="176" cy="296" r="22" fill="#F3EDE6"/><circle cx="256" cy="296" r="22" fill="#F3EDE6"/><circle cx="336" cy="296" r="22" fill="#E8763A"/>
+  <circle cx="176" cy="352" r="12" fill="#F3EDE6" opacity=".3"/><circle cx="256" cy="352" r="12" fill="#F3EDE6" opacity=".3"/><circle cx="336" cy="352" r="12" fill="#F3EDE6" opacity=".3"/>
 </svg>

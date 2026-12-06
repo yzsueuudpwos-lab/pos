@@ -639,12 +639,18 @@ function renderMain() {
       <section class="view menu" id="v-menu"></section>
       <section class="view print" id="v-print"></section>
     </div>
-    <nav class="bnav" aria-label="主要功能" style="--n:${TABS.length}">${tabBtns()}</nav>
+    <div class="dock"><nav class="bnav" aria-label="主要功能" style="--n:${TABS.length}">${tabBtns()}</nav><button type="button" class="dock-add rip" id="dockAdd" aria-label="新增商品"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
   </div>`;
   $('#shopName').textContent = S.shop.name;
   $$('[data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
   $('#trialPill').addEventListener('click', e => openPlanModal(e.currentTarget));
   $('#wishBtn').addEventListener('click', e => openWish(e.currentTarget));
+  /* 第 5 招：右端獨立主色圓鈕，任何分頁點它都回到頂端並打開「新增商品」 */
+  $('#dockAdd').addEventListener('click', () => {
+    setTab('menu');
+    const mv = $('#v-menu'); if (mv) mv.scrollTop = 0;
+    const f = $('#fName'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
+  });
   bindPos();
   renderPill();
   maybeRemindTrial();
@@ -819,6 +825,13 @@ function bindPos() {
   $('#openSheet').addEventListener('click', () => { body.classList.remove('sheet-full'); body.classList.add('sheet-open'); });
   $('#closeSheet').addEventListener('click', closeSheet);
   $('#sheetBd').addEventListener('click', closeSheet);
+  /* 第 3 招：不壓暗；背後仍可點商品與分類，點到面板以外的空白處才收回 */
+  document.addEventListener('pointerdown', e => {
+    if (!body.classList.contains('sheet-open')) return;
+    const t = e.target;
+    if (!t || !t.closest || t.closest('#order, .pcard, .chip, #toast, .overlay, .pwa-ov, .pwa-bar, .dock, .wishbtn, .pill')) return;
+    closeSheet();
+  });
   /* 抽屜分段：先停半屏，拉把手往上拉再展開全屏，往下拉收回 */
   const grab = $('#grab'); let y0 = null;
   grab.addEventListener('pointerdown', e => { y0 = e.clientY; try { grab.setPointerCapture(e.pointerId); } catch (x) {} });
@@ -826,8 +839,8 @@ function bindPos() {
     if (y0 == null) return;
     const dy = e.clientY - y0; y0 = null;
     const full = body.classList.contains('sheet-full');
-    if (dy < -28) body.classList.add('sheet-full');
-    else if (dy > 28) { if (full) body.classList.remove('sheet-full'); else closeSheet(); }
+    if (dy < -40) body.classList.add('sheet-full');
+    else if (dy > 40) { if (full) body.classList.remove('sheet-full'); else closeSheet(); }
     else body.classList.toggle('sheet-full');
   });
   grab.addEventListener('pointercancel', () => { y0 = null; });
@@ -891,10 +904,10 @@ function renderReport() {
   const rank = Object.keys(items).map(k => [k, items[k]]).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const v = $('#v-rep');
   v.innerHTML = `<div class="wrap">
-    <div class="rep-bar"><h2>${isToday ? '今日結帳' : label + ' 營業紀錄'}</h2>
+    <div class="rep-hero"><div class="rep-bar"><h2>${isToday ? '今日結帳' : label + ' 營業紀錄'}</h2>
       <button class="chip ${isToday ? 'on' : ''}" id="repToday"><span class="chk">${CHECK}</span>今日</button>
       <select class="select" id="repDate" aria-label="選擇日期">${dates.map(d => `<option value="${d}" ${d === ui.reportDate ? 'selected' : ''}>${d}${d === today ? '（今日）' : ''}</option>`).join('')}</select>
-      <button class="btn dark" id="repCsv">${isToday ? '匯出今日 CSV' : '匯出此日 CSV'}</button></div>
+      <button class="btn dark" id="repCsv">${isToday ? '匯出今日 CSV' : '匯出此日 CSV'}</button></div></div>
     <div class="stats">
       <div class="stat card hl"><small>${label}總營收</small><b class="num" id="stRev">NT$0</b></div>
       <div class="stat card"><small>${label}總單數</small><b class="num" id="stCnt">0</b></div>
@@ -908,6 +921,7 @@ function renderReport() {
         <span class="amt num">NT$${fmt(o.total)}</span>
         <div class="acts"><button class="btn small" data-act="view">補看紙單</button><button class="btn small ghost" data-act="void" ${o.void ? 'disabled' : ''}>作廢</button></div></div>`).join('') : '<div class="none" style="padding:18px 10px">這天還沒有訂單</div>'}
     </div></div>`;
+  bindRepHero(v);
   animNum($('#stRev'), rev, { prefix: 'NT$' }); animNum($('#stCnt'), cnt); animNum($('#stAvg'), avg, { prefix: 'NT$' });
   requestAnimationFrame(() => requestAnimationFrame(() => $$('.bar i', v).forEach(b => { b.style.width = b.dataset.w + '%'; })));
   $('#repToday').addEventListener('click', () => { ui.reportDate = today; renderReport(); });
@@ -921,6 +935,31 @@ function renderReport() {
       toast(o.no + ' 已作廢', { action: '復原', onAction: () => { o.void = false; save(); renderReport(); toast(o.no + ' 已復原'); } });
     });
   });
+}
+/* 第 1 招：頭圖上滑時「只留標題列」吸頂，數字卡壓在頭圖下緣並吸在標題列下面 */
+function bindRepHero(v) {
+  const hero = $('.rep-hero', v), title = $('.rep-bar h2', v);
+  if (!hero || !title) return;
+  /* 吸頂後留下的高度 S = 標題列到頭圖底；數字卡再壓在這條的下緣 */
+  const fit = () => {
+    const h = $('.rep-hero', v), t = $('.rep-bar h2', v); if (!h || !t || !h.offsetHeight) return;
+    const tt = t.getBoundingClientRect().top - h.getBoundingClientRect().top;
+    const S = Math.max(40, h.offsetHeight - tt + 18);
+    h.style.top = -(h.offsetHeight - S) + 'px';
+    v.style.setProperty('--rep-th', (S - 50) + 'px');
+    v._repS = S;
+  };
+  fit();
+  requestAnimationFrame(fit);
+  if (!v._repBound) {
+    v._repBound = true;
+    v.addEventListener('scroll', () => {
+      const h = $('.rep-hero', v); if (!h) return;
+      v.classList.toggle('rep-stuck', v.scrollTop > h.offsetHeight - (v._repS || 80) - 2);
+    }, { passive: true });
+    window.addEventListener('resize', () => { if (v.classList.contains('on')) fit(); });
+  }
+  v.classList.remove('rep-stuck');
 }
 function csvDownload(list, filename) {
   const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
