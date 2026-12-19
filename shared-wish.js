@@ -36,12 +36,14 @@
     var contact = String((opts && opts.contact) || "").trim().slice(0, 120);
     var site = String((opts && opts.site) || document.title || "宇智速網站").trim();
     var siteUrl = String((opts && opts.siteUrl) || window.location.href);
+    var category = (opts && opts.category) === 'collab' ? 'collab' : 'wish';
     var ctx = await getDb();
     var payload = {
       site: site,
       siteUrl: siteUrl,
       wish: wishText,
       contact: contact,
+      category: category,
       isPublic: false,
       createdAt: ctx.fs.serverTimestamp()
     };

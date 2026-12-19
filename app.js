@@ -1182,17 +1182,36 @@ function loadWishes() { try { const j = JSON.parse(localStorage.getItem(WISH_KEY
 function openWish(origin) {
   const shop = S.shop ? S.shop.name : '';
   const m = openModal(`<div class="mpad wishm"><div class="wish-form" id="wishForm">
-    <h2 class="mt">許願：你想要什麼功能？</h2>
+    <div class="yzsu-cat" role="tablist" aria-label="留言類型" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border-radius:14px;background:var(--wash)">
+      <button type="button" role="tab" data-cat-btn="wish" aria-selected="true" class="btn" style="min-height:40px;border-radius:11px;font-weight:800">💡 許願／建議</button>
+      <button type="button" role="tab" data-cat-btn="collab" aria-selected="false" class="btn" style="min-height:40px;border-radius:11px;font-weight:800;background:transparent;border-color:transparent">🤝 合作洽談</button>
+    </div>
+    <h2 class="mt" id="wishTitle">許願：你想要什麼功能？</h2>
     <p class="msub">想到什麼都可以說，送出後會進到宇智速共用許願池，我們會認真看。</p>
-    <label class="field"><span>想要的功能／建議 <small style="color:var(--orange)">必填</small></span><textarea class="input wish-ta" id="wishText" maxlength="1000" rows="4" placeholder="例如：想要可以印出標籤貼紙、想要看每週營收比較…">${esc(wishDraft.text)}</textarea></label>
+    <label class="field"><span id="wishLbl">想要的功能／建議 <small style="color:var(--orange)">必填</small></span><textarea class="input wish-ta" id="wishText" maxlength="1000" rows="4" placeholder="例如：想要可以印出標籤貼紙、想要看每週營收比較…">${esc(wishDraft.text)}</textarea></label>
     <div class="field"><span>店名 <small>自動帶入</small></span><div class="wish-shop">${esc(shop) || '（尚未命名）'}</div></div>
-    <label class="field"><span>聯絡方式 <small>選填，LINE ID、Email 或電話，做好了可以通知你</small></span><input class="input" id="wishContact" maxlength="120" autocomplete="off" placeholder="LINE ID、Email 或 0912-345-678" value="${esc(wishDraft.contact != null ? wishDraft.contact : (S.shop ? S.shop.contact : ''))}"></label>
+    <label class="field"><span id="wishContactLbl">聯絡方式 <small>選填，LINE ID、Email 或電話，做好了可以通知你</small></span><input class="input" id="wishContact" maxlength="120" autocomplete="off" placeholder="LINE ID、Email 或 0912-345-678" value="${esc(wishDraft.contact != null ? wishDraft.contact : (S.shop ? S.shop.contact : ''))}"></label>
     <input type="text" id="wishWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp-field">
     <div class="errtxt" id="wishErr"></div>
     <div class="mfoot"><button class="btn" id="wishNo">先不要</button><button class="btn primary" id="wishSend">送出許願</button></div>
     <a class="btn" id="wishLineBtn" href="${LINE_CS_URL}" target="_blank" rel="noopener noreferrer" style="margin-top:10px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#06C755;color:#fff;border-color:#06C755;text-decoration:none">💬 直接加宇智速官方 LINE（@551nbgfj）</a></div>
     <div class="wish-ok" id="wishOk"><div class="okcircle">${CHECK}</div><h2>收到你的願望了！</h2><p>謝謝你，宇智速會認真看每一個願望。</p><a class="btn" href="${LINE_CS_URL}" target="_blank" rel="noopener noreferrer" style="margin-bottom:8px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#06C755;color:#fff;border-color:#06C755;text-decoration:none">💬 加宇智速官方 LINE</a><button class="btn primary" id="wishOkBtn">好的</button></div></div>`, origin, 'wish md', { noMaskClose: true });
   const ta = $('#wishText', m.box), contact = $('#wishContact', m.box), err = $('#wishErr', m.box), sendBtn = $('#wishSend', m.box);
+  let wishCat = 'wish';
+  const catOrig = { title: $('#wishTitle', m.box).textContent, sub: ($('.msub', m.box) || {}).textContent || '', lbl: $('#wishLbl', m.box).innerHTML, cl: $('#wishContactLbl', m.box).innerHTML, ph: ta.getAttribute('placeholder'), cph: contact.getAttribute('placeholder'), send: sendBtn.textContent };
+  const setCat = (c) => {
+    wishCat = c === 'collab' ? 'collab' : 'wish'; const col = wishCat === 'collab';
+    $$('[data-cat-btn]', m.box).forEach(b => { const on = b.dataset.catBtn === wishCat; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.style.background = on ? '' : 'transparent'; b.style.borderColor = on ? '' : 'transparent'; });
+    $('#wishTitle', m.box).textContent = col ? '🤝 合作洽談留言' : catOrig.title;
+    if ($('.msub', m.box)) $('.msub', m.box).textContent = col ? '想討論客製系統、AI 自動化、異業合作或其他商業想法，歡迎留言，送出後會進到宇智速共用許願池。' : catOrig.sub;
+    $('#wishLbl', m.box).innerHTML = col ? '合作洽談留言 <small style="color:var(--orange)">必填</small>' : catOrig.lbl;
+    ta.setAttribute('placeholder', col ? '想討論客製網站、AI 自動化、異業合作或其他商業想法，歡迎留言…' : catOrig.ph);
+    $('#wishContactLbl', m.box).innerHTML = col ? '聯絡方式（建議填寫 LINE ID、電話或 Email，方便我們聯繫您）' : catOrig.cl;
+    contact.setAttribute('placeholder', col ? 'LINE ID、電話或 Email' : catOrig.cph);
+    sendBtn.textContent = col ? '送出合作留言' : catOrig.send;
+    err.textContent = '';
+  };
+  $$('[data-cat-btn]', m.box).forEach(b => b.addEventListener('click', () => setCat(b.dataset.catBtn)));
   const send = async () => {
     if (sendBtn.disabled) return;
     if (($('#wishWeb', m.box) || {}).value) return;
@@ -1206,14 +1225,15 @@ function openWish(origin) {
         site: '宇智速 POS 試用',
         siteUrl: window.location.href,
         wish: wishFull.slice(0, 1000),
-        contact: contact.value.trim()
+        contact: contact.value.trim(),
+        category: wishCat
       });
       wishDraft.text = ''; wishDraft.contact = contact.value.trim();
       $('.wishm', m.box).classList.add('sent');
       $('.wish-ok .okcircle', m.box).classList.add('go');
       setTimeout(() => m.close(), reduced() ? 1200 : 2600);
     } catch (e) {
-      sendBtn.disabled = false; sendBtn.textContent = '送出許願';
+      sendBtn.disabled = false; sendBtn.textContent = wishCat === 'collab' ? '送出合作留言' : '送出許願';
       err.textContent = '送出失敗，請稍後再試，或直接點下方按鈕加官方 LINE。';
     }
   };
