@@ -1195,7 +1195,7 @@ function openWish(origin) {
     <div class="errtxt" id="wishErr"></div>
     <div class="mfoot"><button class="btn" id="wishNo">先不要</button><button class="btn primary" id="wishSend">送出許願</button></div>
     <a class="btn" id="wishLineBtn" href="${LINE_CS_URL}" target="_blank" rel="noopener noreferrer" style="margin-top:10px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#06C755;color:#fff;border-color:#06C755;text-decoration:none">💬 直接加宇智速官方 LINE（@551nbgfj）</a></div>
-    <div class="wish-ok" id="wishOk"><div class="okcircle">${CHECK}</div><h2>收到你的願望了！</h2><p>謝謝你，宇智速會認真看每一個願望。</p><a class="btn" href="${LINE_CS_URL}" target="_blank" rel="noopener noreferrer" style="margin-bottom:8px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#06C755;color:#fff;border-color:#06C755;text-decoration:none">💬 加宇智速官方 LINE</a><button class="btn primary" id="wishOkBtn">好的</button></div></div>`, origin, 'wish md', { noMaskClose: true });
+    <div class="wish-ok" id="wishOk"><div class="okcircle">${CHECK}</div><h2 id="wishOkTitle">收到你的願望了！</h2><p id="wishOkText">謝謝你，宇智速會認真看每一個願望。</p><a class="btn" href="${LINE_CS_URL}" target="_blank" rel="noopener noreferrer" style="margin-bottom:8px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#06C755;color:#fff;border-color:#06C755;text-decoration:none">💬 加宇智速官方 LINE</a><button class="btn primary" id="wishOkBtn">好的</button></div></div>`, origin, 'wish md', { noMaskClose: true });
   const ta = $('#wishText', m.box), contact = $('#wishContact', m.box), err = $('#wishErr', m.box), sendBtn = $('#wishSend', m.box);
   let wishCat = 'wish';
   const catOrig = { title: $('#wishTitle', m.box).textContent, sub: ($('.msub', m.box) || {}).textContent || '', lbl: $('#wishLbl', m.box).innerHTML, cl: $('#wishContactLbl', m.box).innerHTML, ph: ta.getAttribute('placeholder'), cph: contact.getAttribute('placeholder'), send: sendBtn.textContent };
@@ -1229,6 +1229,8 @@ function openWish(origin) {
         category: wishCat
       });
       wishDraft.text = ''; wishDraft.contact = contact.value.trim();
+      $('#wishOkTitle', m.box).textContent = wishCat === 'collab' ? '收到你的合作洽談留言了！' : '收到你的願望了！';
+      $('#wishOkText', m.box).textContent = wishCat === 'collab' ? '宇智速會盡快聯繫你。' : '謝謝你，宇智速會認真看每一個願望。';
       $('.wishm', m.box).classList.add('sent');
       $('.wish-ok .okcircle', m.box).classList.add('go');
       setTimeout(() => m.close(), reduced() ? 1200 : 2600);
