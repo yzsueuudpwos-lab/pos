@@ -40,7 +40,7 @@ function trackPosEvent(type, payload) {
 const KEY = 'yzsu_pos_trial_v1';
 const DAY = 86400000, TRIAL_DAYS = 37, REMIND_DAYS = 7;
 const SITE_URL = 'https://yzsueuudpwos-lab.github.io/yzsu/';
-const LINE_CS_URL = 'https://line.me/R/ti/p/@551nbgfj';
+const LINE_CS_URL = 'https://lin.ee/sp7xKD6';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1183,25 +1183,39 @@ function openWish(origin) {
   const shop = S.shop ? S.shop.name : '';
   const m = openModal(`<div class="mpad wishm"><div class="wish-form" id="wishForm">
     <h2 class="mt">許願：你想要什麼功能？</h2>
-    <p class="msub">想到什麼都可以說，宇智速會一個一個看，常被許的會優先做。</p>
-    <label class="field"><span>想要的功能 <small style="color:var(--orange)">必填</small></span><textarea class="input wish-ta" id="wishText" maxlength="300" rows="4" placeholder="例如：想要可以印出標籤貼紙、想要看每週營收比較…">${esc(wishDraft.text)}</textarea></label>
+    <p class="msub">想到什麼都可以說，送出後會進到宇智速共用許願池，我們會認真看。</p>
+    <label class="field"><span>想要的功能／建議 <small style="color:var(--orange)">必填</small></span><textarea class="input wish-ta" id="wishText" maxlength="1000" rows="4" placeholder="例如：想要可以印出標籤貼紙、想要看每週營收比較…">${esc(wishDraft.text)}</textarea></label>
     <div class="field"><span>店名 <small>自動帶入</small></span><div class="wish-shop">${esc(shop) || '（尚未命名）'}</div></div>
-    <label class="field"><span>聯絡方式 <small>選填，LINE ID 或電話，做好了可以通知你</small></span><input class="input" id="wishContact" maxlength="40" autocomplete="off" placeholder="LINE ID 或 0912-345-678" value="${esc(wishDraft.contact != null ? wishDraft.contact : (S.shop ? S.shop.contact : ''))}"></label>
+    <label class="field"><span>聯絡方式 <small>選填，LINE ID、Email 或電話，做好了可以通知你</small></span><input class="input" id="wishContact" maxlength="120" autocomplete="off" placeholder="LINE ID、Email 或 0912-345-678" value="${esc(wishDraft.contact != null ? wishDraft.contact : (S.shop ? S.shop.contact : ''))}"></label>
     <input type="text" id="wishWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp-field">
     <div class="errtxt" id="wishErr"></div>
-    <div class="mfoot"><button class="btn" id="wishNo">先不要</button><button class="btn primary" id="wishSend">送出許願</button></div></div>
-    <div class="wish-ok" id="wishOk"><div class="okcircle">${CHECK}</div><h2>收到你的願望了！</h2><p>謝謝你，宇智速會認真看每一個願望。</p><button class="btn primary" id="wishOkBtn">好的</button></div></div>`, origin, 'wish md', { noMaskClose: true });
-  const ta = $('#wishText', m.box), contact = $('#wishContact', m.box), err = $('#wishErr', m.box);
-  const send = () => {
+    <div class="mfoot"><button class="btn" id="wishNo">先不要</button><button class="btn primary" id="wishSend">送出許願</button></div>
+    <a class="btn" id="wishLineBtn" href="${LINE_CS_URL}" target="_blank" rel="noopener noreferrer" style="margin-top:10px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#06C755;color:#fff;border-color:#06C755;text-decoration:none">💬 直接加宇智速官方 LINE（@551nbgfj）</a></div>
+    <div class="wish-ok" id="wishOk"><div class="okcircle">${CHECK}</div><h2>收到你的願望了！</h2><p>謝謝你，宇智速會認真看每一個願望。</p><a class="btn" href="${LINE_CS_URL}" target="_blank" rel="noopener noreferrer" style="margin-bottom:8px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#06C755;color:#fff;border-color:#06C755;text-decoration:none">💬 加宇智速官方 LINE</a><button class="btn primary" id="wishOkBtn">好的</button></div></div>`, origin, 'wish md', { noMaskClose: true });
+  const ta = $('#wishText', m.box), contact = $('#wishContact', m.box), err = $('#wishErr', m.box), sendBtn = $('#wishSend', m.box);
+  const send = async () => {
+    if (sendBtn.disabled) return;
+    if (($('#wishWeb', m.box) || {}).value) return;
     const text = ta.value.trim();
     if (!text) { ta.classList.add('err'); shake(ta); ta.focus(); err.textContent = '請先寫下你想要的功能喔'; return; }
-    const rec = { text: text, contact: contact.value.trim(), shop: shop, ts: Date.now() };
-    try { const list = loadWishes(); list.push(rec); localStorage.setItem(WISH_KEY, JSON.stringify(list)); } catch (e) { /* 存不下也不擋送出 */ }
-    wishDraft.text = ''; wishDraft.contact = rec.contact;
-    trackPosEvent('wish', { shop: rec.shop, text: rec.text, contact: rec.contact, website: ($('#wishWeb', m.box) || {}).value || '' });
-    $('.wishm', m.box).classList.add('sent');
-    $('.wish-ok .okcircle', m.box).classList.add('go');
-    setTimeout(() => m.close(), reduced() ? 900 : 2000);
+    err.textContent = '';
+    sendBtn.disabled = true; sendBtn.textContent = '送出中…';
+    const wishFull = (shop ? '【' + shop + '】' : '') + text;
+    try {
+      await window.YZSU_SHARED_WISH.submitWish({
+        site: '宇智速 POS 試用',
+        siteUrl: window.location.href,
+        wish: wishFull.slice(0, 1000),
+        contact: contact.value.trim()
+      });
+      wishDraft.text = ''; wishDraft.contact = contact.value.trim();
+      $('.wishm', m.box).classList.add('sent');
+      $('.wish-ok .okcircle', m.box).classList.add('go');
+      setTimeout(() => m.close(), reduced() ? 1200 : 2600);
+    } catch (e) {
+      sendBtn.disabled = false; sendBtn.textContent = '送出許願';
+      err.textContent = '送出失敗，請稍後再試，或直接點下方按鈕加官方 LINE。';
+    }
   };
   const saveWishDraft = () => { wishDraft.text = ta.value; wishDraft.contact = contact.value; };
   ta.addEventListener('input', () => { ta.classList.remove('err'); err.textContent = ''; saveWishDraft(); });
